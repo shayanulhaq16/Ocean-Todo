@@ -349,6 +349,37 @@ a:hover {
   align-items: center;
 }
 
+
+.todo-bottom-footer {
+  text-align: center;
+  margin-top: 5px;
+  padding: 15px 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.todo-bottom-footer strong {
+  color: var(--brown);
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.footer-links a {
+  font-size: 0.85rem;
+  color: var(--brown);
+}
+
+.footer-links a:hover {
+  color: var(--brown-dark);
+  text-decoration: underline;
+}
+
+
 /* Print ke waqt sirf task list dikhe, header aur buttons nahi */
 @media print {
   body {

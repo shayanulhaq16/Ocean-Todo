@@ -517,7 +517,21 @@ export default function Todo() {
             </button>
           </div>
         </div>
+        <footer className="todo-bottom-footer">
+          Built with ❤️ by <strong>Shayan Ul Haq</strong>
+          <div className="footer-links">
+            <a href="https://github.com/shayanulhaq16" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/shayan-ul-haq-757192397/" target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          </div>
+        </footer>
       </main>
+
+
+
     </div>
   );
 }
