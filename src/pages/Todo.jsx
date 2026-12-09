@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router";
 import { Report } from 'notiflix/build/notiflix-report-aio';
+import { Confirm } from 'notiflix/build/notiflix-confirm-aio';
 import { PropagateLoader, BeatLoader } from "react-spinners";
 import { jsPDF } from "jspdf";
 import { useEffect, useState } from "react";
@@ -295,6 +296,47 @@ export default function Todo() {
 
   }
 
+  const allCompletedClear = () => {
+
+    Confirm.show(
+      'Delete All Tasks',
+      'Do you want to delete all completed tasks?',
+      'Yes',
+      'No',
+
+      async () => {
+        try {
+          const { error } = await supabase
+            .from('todos')
+            .delete()
+            .eq('task_condition', true);
+
+          if (error) {
+            Report.failure(
+              "Something went Wrong!",
+              error.message,
+              'Okay',
+            );
+            return;
+          }
+
+          setFetchTask(!fetchTask);
+
+        } catch (error) {
+          Report.failure(
+            "Error",
+            error?.message || error,
+            'Okay',
+          );
+        }
+      },
+
+      () => {
+        return;
+      }
+    );
+  };
+
   useEffect(() => {
 
     get_user()
@@ -463,7 +505,7 @@ export default function Todo() {
         <div className="todo-footer">
           <span>{tasksArray.length} items left</span>
           <div className="footer-actions">
-            <button className="btn btn-ghost">Clear completed</button>
+            <button className="btn btn-ghost" onClick={allCompletedClear}>Clear completed</button>
             <button className="btn btn-primary pdf-btn" onClick={() => downloadPdf(tasksArray)}>
               {pdfLoader
                 ?
