@@ -28,6 +28,7 @@ export default function Todo() {
   const [dataLoader, setDataLaoder] = useState(false);
   const [pdfLoader, setPdfLoader] = useState(false);
 
+  const [activeTasks, setActiveTasks] = useState("null");
 
   const addTask = async () => {
 
@@ -139,10 +140,20 @@ export default function Todo() {
         .update({ task_condition: value })
         .eq('id', id)
 
-        if(error){
-          console.log(error.message);
-          
-        }
+      if (error) {
+        console.log(error.message);
+        return
+      }
+
+      // checked / unchecked
+      setTasksArray((prev) => {
+        return prev.map((item) => {
+          return item.id === id
+            ? { ...item, task_condition: value }
+            : item;
+        });
+      });
+
     } catch (error) {
       console.log(error?.message || error);
 
@@ -194,7 +205,7 @@ export default function Todo() {
 
         setTasksArray(data)
 
-
+        setActiveTasks("all")
 
       } else {
         Report.failure(
@@ -352,9 +363,9 @@ export default function Todo() {
         </form>
 
         <div className="filters">
-          <button className="filter-btn active">All</button>
-          <button className="filter-btn">Active</button>
-          <button className="filter-btn">Completed</button>
+          <button className="filter-btn active" onClick={() => setActiveTasks("all")}>All</button>
+          <button className="filter-btn" onClick={() => setActiveTasks(false)}>Active</button>
+          <button className="filter-btn" onClick={() => setActiveTasks(true)}>Completed</button>
         </div>
 
         <ul className="todo-list">
@@ -363,28 +374,87 @@ export default function Todo() {
             ?
             <div className="dataLoader"><PropagateLoader color="#6B4A2F" /></div>
             :
-            (tasksArray.map((element, index) => {
-              return (<li className="todo-item" key={index}>
-                <input type="checkbox" value={element.task_condition} onClick={(e) => {
-                  edit_checked(e.target.checked, element.id)
-                }} />
-                <span className="todo-text">{element.text}</span>
-                <div className="todo-actions">
-                  <button className="edit-btn" aria-label="Edit task" onClick={() => {
-                    edit_task(element.text, element.id)
-                  }}>
-                    ✎
-                  </button>
-                  <button className="delete-btn" aria-label="Delete task" onClick={() => {
-                    if (confirm("Have you complete it!")) {
-                      delete_task(element.id)
-                    }
-                  }}>
-                    ✕
-                  </button>
-                </div>
-              </li>)
-            }))
+            (activeTasks === false
+              ?
+              (tasksArray.filter((element) => element.task_condition === false)
+                .map((element, index) => {
+                  return (<li className="todo-item" key={index}>
+                    <input type="checkbox" checked={element.task_condition} onChange={(e) => {
+                      edit_checked(e.target.checked, element.id)
+                    }} />
+                    <span className="todo-text">{element.text}</span>
+                    <div className="todo-actions">
+                      <button className="edit-btn" aria-label="Edit task" onClick={() => {
+                        edit_task(element.text, element.id)
+                      }}>
+                        ✎
+                      </button>
+                      <button className="delete-btn" aria-label="Delete task" onClick={() => {
+                        if (confirm("Have you complete it!")) {
+                          delete_task(element.id)
+                        }
+                      }}>
+                        ✕
+                      </button>
+                    </div>
+                  </li>)
+                })
+              )
+              :
+              (activeTasks === true
+                ?
+                (tasksArray.filter((element) => element.task_condition === true)
+                  .map((element, index) => {
+                    return (<li className="todo-item" key={index}>
+                      <input type="checkbox" checked={element.task_condition} onChange={(e) => {
+                        edit_checked((e.target.checked), element.id)
+                      }} />
+                      <span className="todo-text">{element.text}</span>
+                      <div className="todo-actions">
+                        <button className="edit-btn" aria-label="Edit task" onClick={() => {
+                          edit_task(element.text, element.id)
+                        }}>
+                          ✎
+                        </button>
+                        <button className="delete-btn" aria-label="Delete task" onClick={() => {
+                          if (confirm("Have you complete it!")) {
+                            delete_task(element.id)
+                          }
+                        }}>
+                          ✕
+                        </button>
+                      </div>
+                    </li>)
+                  })
+                )
+                :
+                (activeTasks === "all"
+                  &&
+                  (tasksArray.map((element, index) => {
+                    return (<li className="todo-item" key={index}>
+                      <input type="checkbox" checked={element.task_condition} onChange={(e) => {
+                        edit_checked(e.target.checked, element.id)
+                      }} />
+                      <span className="todo-text">{element.text}</span>
+                      <div className="todo-actions">
+                        <button className="edit-btn" aria-label="Edit task" onClick={() => {
+                          edit_task(element.text, element.id)
+                        }}>
+                          ✎
+                        </button>
+                        <button className="delete-btn" aria-label="Delete task" onClick={() => {
+                          if (confirm("Have you complete it!")) {
+                            delete_task(element.id)
+                          }
+                        }}>
+                          ✕
+                        </button>
+                      </div>
+                    </li>)
+                  }))
+                )
+              )
+            )
           }
 
 
