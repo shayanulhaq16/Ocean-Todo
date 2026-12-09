@@ -41,7 +41,7 @@ export default function Todo() {
 
           const { error } = await supabase
             .from('todos')
-            .insert({ user_id: supabaseUser, text: task.trim() })
+            .insert({ user_id: supabaseUser, text: task.trim(), task_condition: false })
 
           if (error) {
             Report.failure(
@@ -123,12 +123,30 @@ export default function Todo() {
 
   }
 
-  const edit_task = async (text, index) => {
+  const edit_task = (text, index) => {
 
     setTask(text)
 
     setFlag(index)
 
+  }
+
+  const edit_checked = async (value, id) => {
+    try {
+
+      const { error } = await supabase
+        .from('todos')
+        .update({ task_condition: value })
+        .eq('id', id)
+
+        if(error){
+          console.log(error.message);
+          
+        }
+    } catch (error) {
+      console.log(error?.message || error);
+
+    }
   }
 
   const navigate = useNavigate();
@@ -347,7 +365,9 @@ export default function Todo() {
             :
             (tasksArray.map((element, index) => {
               return (<li className="todo-item" key={index}>
-                <input type="checkbox" />
+                <input type="checkbox" value={element.task_condition} onClick={(e) => {
+                  edit_checked(e.target.checked, element.id)
+                }} />
                 <span className="todo-text">{element.text}</span>
                 <div className="todo-actions">
                   <button className="edit-btn" aria-label="Edit task" onClick={() => {
@@ -392,4 +412,4 @@ export default function Todo() {
 
 
 
-// delete ke btn pr conform change kerna ha
+// learned how to get value form checkbox (e.target.checked not value)
