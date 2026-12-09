@@ -363,9 +363,9 @@ export default function Todo() {
         </form>
 
         <div className="filters">
-          <button className="filter-btn active" onClick={() => setActiveTasks("all")}>All</button>
-          <button className="filter-btn" onClick={() => setActiveTasks(false)}>Active</button>
-          <button className="filter-btn" onClick={() => setActiveTasks(true)}>Completed</button>
+          <button className={`filter-btn ${activeTasks === "all" && "active"}`} onClick={() => setActiveTasks("all")}>All</button>
+          <button className={`filter-btn ${activeTasks === false && "active"}`} onClick={() => setActiveTasks(false)}>Active</button>
+          <button className={`filter-btn ${activeTasks === true && "active"}`} onClick={() => setActiveTasks(true)}>Completed</button>
         </div>
 
         <ul className="todo-list">
